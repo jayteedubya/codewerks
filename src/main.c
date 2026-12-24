@@ -2,11 +2,35 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
+#include <termios.h>
+
+#ifndef STDIN_FILENO
+#define STDIN_FILENO 0
+#endif /* STDIN_FILENO */
+
+
+#define INPUT_BUFFER_SIZE 6
+
 
 typedef struct {
   FILE* file_ptr;
   int error;
 } FileWrapper;
+
+
+typedef struct termios TermiosConfig;
+
+
+//puts terminal into raw mode and returns the original config
+TermiosConfig enter_raw() {
+  TermiosConfig original, raw_mode;
+  tcgetattr(STDIN_FILENO, &original);
+  raw_mode = original;
+  raw_mode.c_lflag ^= ICANON;
+  raw_mode.c_lflag ^= ECHO;
+  tcsetattr(STDIN_FILENO, TCSANOW, &raw_mode);
+  return original;
+}
 
 
 FileWrapper open_file(char* file_path, char* modes) {
@@ -43,6 +67,20 @@ int main(void) {
 
   append_string(text_file.file_ptr, "MAKER STAMP [&/]");
   fclose(text_file.file_ptr);
+
+  TermiosConfig original_terminal_config = enter_raw();
+  printf("\e[2J\e[H");
+  printf("| Enter a char of any kind|\n:: ");
+  char input_buffer[INPUT_BUFFER_SIZE];
+  fgets(input_buffer, INPUT_BUFFER_SIZE, stdin);
+  printf("You entered: %s\n", input_buffer);
+  for(int x=0; input_buffer[x]; x++ ) {
+        printf("%02X ", input_buffer[x]);
+    }
+  putchar('\n');
+  printf("| KTHXBAI\n");
+  tcsetattr(STDIN_FILENO, TCSANOW, &original_terminal_config);
+
 
   return 0;
 }
