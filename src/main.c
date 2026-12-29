@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <string.h>
 #include <termios.h>
+#include <stdarg.h>
 
 #ifndef STDIN_FILENO
 #define STDIN_FILENO 0
@@ -19,17 +20,23 @@ typedef struct {
 
 
 typedef struct termios TermiosConfig;
+TermiosConfig original_terminal_config;
 
 
-//puts terminal into raw mode and returns the original config
-TermiosConfig enter_raw() {
-  TermiosConfig original, raw_mode;
-  tcgetattr(STDIN_FILENO, &original);
-  raw_mode = original;
+// puts terminal into raw mode, clears the screen, and send the cursor home
+void start_session() {
+  tcgetattr(STDIN_FILENO, &original_terminal_config);
+  TermiosConfig raw_mode = original_terminal_config;
   raw_mode.c_lflag ^= ICANON;
   raw_mode.c_lflag ^= ECHO;
   tcsetattr(STDIN_FILENO, TCSANOW, &raw_mode);
-  return original;
+  printf("\e[2J\e[H");
+
+}
+
+
+void end_session() {
+  tcsetattr(STDIN_FILENO, TCSANOW, &original_terminal_config);
 }
 
 
@@ -68,14 +75,13 @@ int main(void) {
   append_string(text_file.file_ptr, "MAKER STAMP [&/]");
   fclose(text_file.file_ptr);
 
-  TermiosConfig original_terminal_config = enter_raw();
-  printf("\e[2J\e[H");
-  printf("| Enter a char of any kind|\n:: ");
+  start_session();
+    printf("| Enter a char of any kind|\n:: ");
   char input_buffer[INPUT_BUFFER_SIZE];
-  fgets(input_buffer, INPUT_BUFFER_SIZE, stdin);
+  fread(input_buffer, sizeof(char), INPUT_BUFFER_SIZE, stdin); // no fgets, exits on enter.
   printf("You entered: %s\n", input_buffer);
-  for(int x=0; input_buffer[x]; x++ ) {
-        printf("%02X ", input_buffer[x]);
+  for(int i = 0; input_buffer[i]; i++ ) {
+        printf("%02X ", input_buffer[i]);
     }
   putchar('\n');
   printf("| KTHXBAI\n");
