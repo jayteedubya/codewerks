@@ -67,14 +67,15 @@ int main(void) {
     return -1;
   }
   
-  char data[80];
-  while (fgets(data, sizeof(data), text_file.file_ptr) != NULL) {
-    printf("%s", data);
-  }
+  //char data[80];
+  //while (fgets(data, sizeof(data), text_file.file_ptr) != NULL) {
+    //printf("%s", data);
+  //}
 
-  append_string(text_file.file_ptr, "MAKER STAMP [&/]");
+  //append_string(text_file.file_ptr, "MAKER STAMP [&/]");
   fclose(text_file.file_ptr);
 
+  printf("\033[?1049h\033[H");
   start_session();
     printf("| Enter a char of any kind|\n:: ");
   char input_buffer[INPUT_BUFFER_SIZE];
@@ -86,7 +87,7 @@ int main(void) {
   putchar('\n');
   printf("| KTHXBAI\n");
   tcsetattr(STDIN_FILENO, TCSANOW, &original_terminal_config);
-
+  printf("\033[?1049l");
 
   return 0;
 }
