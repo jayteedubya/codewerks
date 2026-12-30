@@ -54,9 +54,7 @@ FileWrapper open_file(char* file_path, char* modes) {
 void append_string(FILE* file_ptr, char* input_string) {
   rewind(file_ptr);
   fseek(file_ptr, -1, SEEK_END);
-  fputs("\n", file_ptr);
   fputs(input_string, file_ptr);
-  fputs("\n", file_ptr);
 }
 
 
@@ -66,26 +64,22 @@ int main(void) {
     printf("Error encountered while opening file: %s\n", strerror(text_file.error));
     return -1;
   }
-  
-  //char data[80];
-  //while (fgets(data, sizeof(data), text_file.file_ptr) != NULL) {
-    //printf("%s", data);
-  //}
 
-  //append_string(text_file.file_ptr, "MAKER STAMP [&/]");
-  fclose(text_file.file_ptr);
+  
 
   printf("\033[?1049h\033[H");
   start_session();
     printf("| Enter a char of any kind|\n:: ");
-  char input_buffer[INPUT_BUFFER_SIZE];
-  fread(input_buffer, sizeof(char), INPUT_BUFFER_SIZE, stdin); // no fgets, exits on enter.
-  printf("You entered: %s\n", input_buffer);
-  for(int i = 0; input_buffer[i]; i++ ) {
-        printf("%02X ", input_buffer[i]);
-    }
-  putchar('\n');
+  //fread(input_buffer, sizeof(char), INPUT_BUFFER_SIZE, stdin); // no fgets, exits on enter.
+  printf("ENTER CHARS\n");
+  for (int i = 0; i < 10; i++) {
+    char input = getchar();
+    printf("%c", input);
+    append_string(text_file.file_ptr, &input);
+
+  }
   printf("| KTHXBAI\n");
+  fclose(text_file.file_ptr);
   tcsetattr(STDIN_FILENO, TCSANOW, &original_terminal_config);
   printf("\033[?1049l");
 
